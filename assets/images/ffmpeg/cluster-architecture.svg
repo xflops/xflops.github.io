@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1040" viewBox="0 0 1280 1040" role="img" aria-labelledby="title desc">
+  <title id="title">Flame Cluster architecture for the FFmpeg example</title>
+  <desc id="desc">The Python client submits tasks through Envoy to the Session Manager and transfers media through worker object caches. A browser uses Flame UI and the management API. The operator manages Kubernetes resources, flmlet reconciles worker services, and FFmpeg sandboxes share an NFS volume through CSI.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 10 4 0 8" fill="none" stroke="#475569" stroke-width="1.5"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#172033;font-size:17px}
+      .title{font-size:27px;font-weight:700}.heading{font-size:20px;font-weight:700}.small{font-size:15px;fill:#475569}
+      .box{fill:white;stroke:#b8c5d6;stroke-width:1.5;rx:12}
+      .line{fill:none;stroke:#475569;stroke-width:2;marker-end:url(#arrow)}
+      .control{fill:none;stroke:#8b5cf6;stroke-width:2;stroke-dasharray:6 5;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1280" height="1040" fill="#fff"/>
+  <text x="40" y="42" class="title">Flame Cluster: from client calls to FFmpeg tasks</text>
+  <rect x="55" y="72" width="300" height="78" class="box"/>
+  <text x="80" y="103" class="heading">Python client · flamepy</text><text x="80" y="130" class="small">Submit shell tasks; upload / download</text>
+  <rect x="690" y="72" width="300" height="78" class="box"/>
+  <text x="715" y="103" class="heading">Browser</text><text x="715" y="130" class="small">Sessions, tasks, executors, volumes</text>
+
+  <rect x="30" y="190" width="1220" height="350" rx="18" fill="#eff6ff" stroke="#93b4e8" stroke-width="1.5"/>
+  <text x="55" y="223" class="heading">Kubernetes control plane</text>
+  <rect x="55" y="250" width="280" height="90" class="box"/>
+  <text x="75" y="281" class="heading">Envoy gateway</text><text x="75" y="308" class="small">Session + cache TLS endpoints</text>
+  <rect x="395" y="250" width="280" height="90" class="box"/>
+  <text x="415" y="281" class="heading">Flame Session Manager</text><text x="415" y="308" class="small">Sessions, task queue, scheduling</text>
+  <rect x="735" y="250" width="220" height="90" class="box"/>
+  <text x="755" y="281" class="heading">Flame UI</text><text x="755" y="308" class="small">Console + API proxy</text>
+  <rect x="735" y="398" width="220" height="90" class="box"/>
+  <text x="755" y="429" class="heading">flame-cluster API</text><text x="755" y="456" class="small">Read FLM; forward actions</text>
+  <rect x="55" y="398" width="280" height="90" class="box"/>
+  <text x="75" y="429" class="heading">Operator + CRDs</text><text x="75" y="456" class="small">FlameCluster / FlameWorker</text>
+  <rect x="395" y="398" width="280" height="90" class="box"/>
+  <text x="415" y="429" class="heading">CSI volume controller</text><text x="415" y="456" class="small">Provision shared NFS volumes</text>
+  <text x="990" y="278" class="small">Operator reconciles:</text>
+  <text x="990" y="302" class="small">• Session Manager</text><text x="990" y="326" class="small">• Storage and Services</text>
+  <text x="990" y="350" class="small">• Certificates and routes</text>
+  <text x="990" y="420" class="small">API reads worker CRs</text><text x="990" y="448" class="small">and the selected FLM.</text>
+  <path d="M205 150 V170 H45 V270 H55" class="line"/><path d="M840 150 V250" class="line"/>
+  <path d="M335 295 H395" class="line"/><path d="M845 340 V398" class="line"/>
+  <path d="M735 443 H700 V320 H675" class="line"/>
+  <path d="M335 420 H365 V270 H395" class="control"/>
+  <path d="M535 340 V398" class="line"/>
+
+  <rect x="30" y="595" width="1220" height="260" rx="18" fill="#f0fdf4" stroke="#86b99a" stroke-width="1.5"/>
+  <text x="55" y="629" class="heading">Linux worker hosts</text>
+  <text x="650" y="629" class="small">Existing machines managed by flmlet</text>
+  <rect x="55" y="655" width="230" height="85" class="box"/>
+  <text x="75" y="687" class="heading">flmlet</text><text x="75" y="714" class="small">Reconcile host services</text>
+  <rect x="345" y="655" width="245" height="85" class="box"/>
+  <text x="365" y="687" class="heading">Executor Manager</text><text x="365" y="714" class="small">Launch / bind executors</text>
+  <rect x="650" y="655" width="250" height="85" class="box"/>
+  <text x="670" y="687" class="heading">flmbox → runsc</text><text x="670" y="714" class="small">FFmpeg / ffprobe shell tasks</text>
+  <rect x="960" y="655" width="260" height="85" class="box"/>
+  <text x="980" y="687" class="heading">Object cache</text><text x="980" y="714" class="small">Volume file-transfer API</text>
+  <rect x="345" y="777" width="875" height="52" class="box"/>
+  <text x="365" y="810">CSI Node service · mount shared volume for executors and cache</text>
+  <path d="M285 695 H345" class="control"/><path d="M590 695 H650" class="line"/>
+  <path d="M675 280 H690 V560 H470 V655" class="line"/><text x="485" y="584" class="small">Assign session work</text>
+  <path d="M195 340 V365 H1235 V568 H1090 V655" class="line"/>
+  <text x="920" y="570" class="small">Media upload / download</text>
+  <path d="M170 488 V595" class="control"/>
+  <text x="185" y="570" class="small">Worker configuration</text>
+  <path d="M775 740 V777" class="line"/><path d="M1090 740 V777" class="line"/>
+
+  <rect x="345" y="910" width="875" height="90" rx="14" fill="#fff7ed" stroke="#d7a86c" stroke-width="1.5"/>
+  <text x="370" y="944" class="heading">Shared NFS export · the example's volume</text>
+  <text x="370" y="974" class="small">input.mp4 → independent part-*.mp4 → ordered merge → preview.mp4 + report.json</text>
+  <path d="M785 829 V910" class="line"/>
+  <text x="55" y="929" class="small">Solid: task / media / API path</text><text x="55" y="960" class="small">Dashed: reconciliation</text>
+</svg>
