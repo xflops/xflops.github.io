@@ -2,7 +2,7 @@
 layout: blog
 title: "Parallel FFmpeg Processing with One Flame Agent Session"
 date: 2026-12-18
-description: "Upload a video once, encode independent time ranges through one Flame Agent session, and merge the results through a shared NFS volume."
+description: "Process a 20 MB Big Buck Bunny MP4 through one Flame Agent session, with shared NFS storage and live cluster UI task results."
 categories: ["Flame", "Media Processing"]
 tags: ["flamepy", "ffmpeg", "agent", "volumes"]
 # Logo: Hervé Flores, via https://commons.wikimedia.org/wiki/File:FFmpeg_Logo_new.svg
@@ -101,12 +101,12 @@ flmctl view --volume ffmpeg-demo
 
 Creation is asynchronous. The Python client waits for the volume to become `Ready` before uploading. The cluster supplies the configured storage driver and its provisioning parameters; use `--driver ALIAS` at creation if you need to select among configured drivers.
 
-For a reproducible sample with audio, generate a 12-second test clip locally:
+For a real media sample, download this 10-second, 1920×1080 excerpt from *Big Buck Bunny*. The file is 20,967,026 bytes (about 20 MB):
 
 ```shell
-ffmpeg -f lavfi -i testsrc2=size=1280x720:rate=24 \
-  -f lavfi -i sine=frequency=440:sample_rate=48000 \
-  -t 12 -c:v libx264 -pix_fmt yuv420p -c:a aac input.mp4
+curl -L --fail \
+  https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_20MB.mp4 \
+  -o input.mp4
 ```
 
 Then run from a Flame checkout with Python 3.12+ and `uv`:
@@ -117,45 +117,62 @@ uv run main.py /path/to/input.mp4 \
   --volume ffmpeg-demo --segments 4 --output preview.mp4
 ```
 
-Local FFmpeg is only needed to generate or inspect the sample. The actual encoding tasks use FFmpeg in the sandbox image. Workers must be able to pull that image or have it cached. The default image targets Linux AMD64; `--image` accepts another compatible image, including a digest-pinned reference.
+The [sample from Test Videos](https://test-videos.co.uk/bigbuckbunny/mp4-h264) contains 600 H.264 frames at 60 fps and has no audio track. The same merge command handles this through its optional audio mapping. *Big Buck Bunny* is © 2008 Blender Foundation / [www.bigbuckbunny.org](https://peach.blender.org/), released under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); see the project's [license and attribution information](https://peach.blender.org/about/). The output below is an adapted excerpt, resized and re-encoded by this example.
+
+Local FFmpeg is only needed to inspect the sample. The actual encoding tasks use FFmpeg in the sandbox image. Workers must be able to pull that image or have it cached. The default image targets Linux AMD64; `--image` accepts another compatible image, including a digest-pinned reference.
+
+Where registry access requires mirrors, configure both containerd and `flmbox`. Their image clients use separate configuration: containerd's registry hosts files do not configure flmbox's sandbox image pulls. Before the run below, we supplied flmbox with the workers' existing mirrors and verified the FFmpeg image was available on both workers.
 
 Use a new volume and new local output paths for each run: the example refuses to overwrite an existing uploaded input or local output. `--timeout` applies separately to volume provisioning, probing, the entire segment batch, and merging. More segments expose more independent work, but very short ranges may contain no video frames. Image startup, shared-storage reads, and the final merge also contribute to overall duration.
 
 ## A run on the current cluster
 
-We exercised the example on December 18, 2026, using the existing two-worker Linux AMD64 Flame cluster. The dedicated NFS volume was `ffmpeg-blog-20261218`, and the processing session was `flmbox-jFD7Ne`. Each executor requested one CPU and 2 GiB of memory. The image was the example's default `jrottenberg/ffmpeg:7.1-alpine320`.
+We ran the 20 MB *Big Buck Bunny* clip on December 19, 2026, using the existing two-worker Linux AMD64 Flame cluster. Previous demo sessions had been removed, so the console shows only this new run. Its dedicated NFS volume was `ffmpeg-bbb-1080p-20261219`, and its session was `flmbox-TWSMPD`. Each executor requested one CPU and 2 GiB of memory. The example's default FFmpeg image was prepared on both workers before processing.
 
-The client connection used Tailscale. Uploading the 4.26 MB input was slow, and an earlier upload committed without the client receiving its completion response. Before resuming, we checked the input on the worker's mounted volume: its SHA-256 matched the local input exactly. We then used the example's unchanged `process_video()` function in a new Agent session. This is a resumed processing measurement, rather than a successful uninterrupted run of the CLI from a fresh upload.
+To avoid transferring the full MP4 over the client's Tailscale connection, a worker downloaded the sample and uploaded it through its local Volume API. We verified that its SHA-256 matched the separately downloaded client copy. The Python client then used the example's unchanged `process_video()` function to probe, submit four segment tasks, and merge their outputs.
 
-![FFmpeg session in the flm-cluster session list]({{ '/assets/images/ffmpeg/sessions.png' | relative_url }})
+![The cleaned flm-cluster console with one completed FFmpeg workload]({{ '/assets/images/ffmpeg-bbb-1080p/sessions.png' | relative_url }})
 
-*The real flm-cluster UI showing the FFmpeg session alongside the cluster's existing sessions.*
+*The session list after cleanup and the new demo: one workload, with all six tasks completed.*
 
-![FFmpeg session progress and task durations in flm-cluster]({{ '/assets/images/ffmpeg/session-progress.png' | relative_url }})
+![All six FFmpeg tasks succeeded, with their durations in the live cluster UI]({{ '/assets/images/ffmpeg-bbb-1080p/task-performance.png' | relative_url }})
 
-*An intermediate session snapshot: the probe and three segments have succeeded, while the fourth segment is pending. The session drawer also exposes its resource requests and task events.*
+*The live session drawer showing six successes, zero failures, and every task's duration. We held the session open until this capture completed, then closed it and downloaded the output.*
 
-The probe, four segments and merge completed successfully. Client-observed time inside `process_video()` was **68.558 seconds**, including task submission, waiting and result delivery. Opening the Agent session took a further 0.337 seconds. The processing timer excludes volume provisioning, upload, session opening, session closure and output downloads. Downloading the preview and JSON report took 59.463 and 3.661 seconds respectively; the resumed client run took 135.343 seconds in total. The [saved cluster measurements]({{ '/assets/data/ffmpeg-20261218/cluster-results.json' | relative_url }}) include the final session summary and the last captured task response.
+| Measurement | Observed value |
+| --- | --- |
+| Input | 20,967,026 bytes; 1920×1080 H.264 |
+| Video duration and frame rate | 10 seconds at 60 fps |
+| Segment tasks | 4 |
+| Successful tasks, including probe and merge | 6 of 6 |
+| Probe-to-merge client time | 9.178 s |
+| Output | 574,714 bytes; 640×360 H.264 |
+| Output frames and duration | 600 frames; 10.000 s |
 
-The saved UI task responses recorded these creation-to-completion durations:
+The probe-to-merge timer includes remote submission, queueing, execution, and result delivery. It excludes volume provisioning, input download/upload, session opening, UI capture, and output downloads. The worker-local Volume API upload took 2.086 seconds; that is a separate measurement from the client-observed processing time.
+
+The UI recorded these per-task creation-to-completion durations:
 
 | Task | Operation | UI duration |
 | --- | --- | --- |
-| 1 | Probe | 2.713 s |
-| 2 | Segment 1 | 1.909 s |
-| 3 | Segment 2 | 3.557 s |
-| 4 | Segment 3 | 2.990 s |
-| 5 | Segment 4 | 62.792 s |
+| 1 | Probe | 1.384 s |
+| 2 | Video segment | 2.647 s |
+| 3 | Video segment | 4.645 s |
+| 4 | Video segment | 4.637 s |
+| 5 | Video segment | 4.305 s |
+| 6 | Merge and report | 1.811 s |
 
-These durations include queueing, executor binding, execution and reporting. They are not isolated FFmpeg encoding times. The fourth segment accounts for most of the processing interval. The last saved task response still showed the merge running; the client subsequently confirmed its success, and the final session summary recorded six successes and zero failures. The closed-session task endpoint returned an upstream error when we attempted a final detailed capture, so the task screenshot above is explicitly an intermediate view.
+These durations include queueing, executor binding, execution and reporting; they are not isolated encoder CPU times. Segment work overlaps, so adding the task durations does not give the pipeline's wall time. The [saved cluster measurements]({{ '/assets/data/ffmpeg-bbb-1080p-20261219/cluster-results.json' | relative_url }}) contain the actual UI task responses and session summaries.
 
-The downloaded result contains 288 video frames at 640×360, AAC audio, and a reported duration of 12.000 seconds. FFmpeg decoded the complete output without errors.
+The downloaded video retains all 600 frames and the 10-second duration, with no audio track, matching the source. FFmpeg decoded the complete output without errors.
 
-<video controls preload="metadata" style="width: 100%; max-width: 640px;">
-  <source src="{{ '/assets/data/ffmpeg-20261218/preview.mp4' | relative_url }}" type="video/mp4">
+<video controls preload="metadata" poster="{{ '/assets/images/ffmpeg-bbb-1080p/preview-poster.jpg' | relative_url }}" style="width: 100%; max-width: 640px;">
+  <source src="{{ '/assets/data/ffmpeg-bbb-1080p-20261219/preview.mp4' | relative_url }}" type="video/mp4">
 </video>
 
-[Download the cluster output]({{ '/assets/data/ffmpeg-20261218/preview.mp4' | relative_url }}) and [its ffprobe report]({{ '/assets/data/ffmpeg-20261218/preview.json' | relative_url }}).
+*Adapted excerpt from Big Buck Bunny, © 2008 Blender Foundation / www.bigbuckbunny.org, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The example resized and re-encoded the source supplied by Test Videos.*
+
+[Download the cluster output]({{ '/assets/data/ffmpeg-bbb-1080p-20261219/preview.mp4' | relative_url }}), [its ffprobe report]({{ '/assets/data/ffmpeg-bbb-1080p-20261219/preview.json' | relative_url }}), and [source provenance]({{ '/assets/data/ffmpeg-bbb-1080p-20261219/source.json' | relative_url }}).
 
 ## Outputs and lifecycle
 

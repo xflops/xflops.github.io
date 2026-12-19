@@ -1,0 +1,286 @@
+{
+  "run": {
+    "volume": "ffmpeg-bbb-1080p-20261219",
+    "source": "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_20MB.mp4",
+    "initial_sessions": 0,
+    "initial_volumes": 0,
+    "input_sha256": "f125040b63ef334ab5ac3702c395974b3f401a34b5021c97c5a74b4077ca75d5",
+    "input_bytes": 20967026,
+    "provision_seconds": 4.141468124988023,
+    "upload_seconds": 2.0857321969233453,
+    "upload_location": "flm-worker-01 local Volume API",
+    "open_session_seconds": 0.3786054999800399,
+    "session_id": "flmbox-TWSMPD",
+    "processing_seconds": 9.178138542047236,
+    "download_seconds": 19.878452375007328
+  },
+  "source": {
+    "title": "Big Buck Bunny — 10-second 1080p sample",
+    "url": "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_20MB.mp4",
+    "sample_page": "https://test-videos.co.uk/bigbuckbunny/mp4-h264",
+    "attribution": "Big Buck Bunny © 2008 Blender Foundation / www.bigbuckbunny.org",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "attribution_source": "https://peach.blender.org/about/",
+    "input_sha256": "f125040b63ef334ab5ac3702c395974b3f401a34b5021c97c5a74b4077ca75d5",
+    "input_bytes": 20967026,
+    "input_width": 1920,
+    "input_height": 1080,
+    "input_frames": 600,
+    "input_fps": 60,
+    "input_duration_seconds": 10,
+    "input_has_audio": false,
+    "adaptation": "Split into four ranges; resize to width 640; encode H.264 with libx264, fast preset, CRF 28, yuv420p; merge in timeline order.",
+    "runtime_image": "docker.io/jrottenberg/ffmpeg:7.1-alpine320",
+    "runtime_image_digest": "sha256:8ec1ee1f6a0fcd37c97725827b6b7832795c9596e3439b8da56d7700d61ae778",
+    "image_preparation": "Cached and verified on both Linux workers before the measured processing run; flmbox and containerd use their own mirror configurations."
+  },
+  "session_at_capture": {
+    "metadata": {
+      "id": "flmbox-TWSMPD",
+      "name": "flmbox-TWSMPD"
+    },
+    "spec": {
+      "application": "flmbox",
+      "batch_size": 1,
+      "max_instances": null,
+      "min_instances": 0,
+      "priority": 0,
+      "resreq": {
+        "cpu": 1,
+        "gpu": 0,
+        "memory": 2147483648
+      }
+    },
+    "status": {
+      "cancelled": 0,
+      "completion_time": null,
+      "creation_time": 1797646506000,
+      "events": [
+        {
+          "code": 0,
+          "creation_time": 1797646507219,
+          "message": "Task <1> was created with state <Pending>"
+        },
+        {
+          "code": 1,
+          "creation_time": 1797646508331,
+          "message": "Task <1> state was updated to <Running>"
+        },
+        {
+          "code": 2,
+          "creation_time": 1797646508603,
+          "message": "Task <1> was completed with state <Succeed>"
+        },
+        {
+          "code": 0,
+          "creation_time": 1797646508999,
+          "message": "Task <2> was created with state <Pending>"
+        },
+        {
+          "code": 0,
+          "creation_time": 1797646509150,
+          "message": "Task <3> was created with state <Pending>"
+        },
+        {
+          "code": 0,
+          "creation_time": 1797646509151,
+          "message": "Task <4> was created with state <Pending>"
+        },
+        {
+          "code": 0,
+          "creation_time": 1797646509151,
+          "message": "Task <5> was created with state <Pending>"
+        },
+        {
+          "code": 1,
+          "creation_time": 1797646509687,
+          "message": "Task <2> state was updated to <Running>"
+        },
+        {
+          "code": 1,
+          "creation_time": 1797646509969,
+          "message": "Task <3> state was updated to <Running>"
+        },
+        {
+          "code": 1,
+          "creation_time": 1797646510150,
+          "message": "Task <4> state was updated to <Running>"
+        },
+        {
+          "code": 1,
+          "creation_time": 1797646510303,
+          "message": "Task <5> state was updated to <Running>"
+        },
+        {
+          "code": 2,
+          "creation_time": 1797646511646,
+          "message": "Task <2> was completed with state <Succeed>"
+        },
+        {
+          "code": 2,
+          "creation_time": 1797646513457,
+          "message": "Task <5> was completed with state <Succeed>"
+        },
+        {
+          "code": 2,
+          "creation_time": 1797646513788,
+          "message": "Task <4> was completed with state <Succeed>"
+        },
+        {
+          "code": 2,
+          "creation_time": 1797646513795,
+          "message": "Task <3> was completed with state <Succeed>"
+        },
+        {
+          "code": 0,
+          "creation_time": 1797646514216,
+          "message": "Task <6> was created with state <Pending>"
+        },
+        {
+          "code": 1,
+          "creation_time": 1797646514993,
+          "message": "Task <6> state was updated to <Running>"
+        },
+        {
+          "code": 2,
+          "creation_time": 1797646516027,
+          "message": "Task <6> was completed with state <Succeed>"
+        }
+      ],
+      "failed": 0,
+      "pending": 0,
+      "running": 0,
+      "state": 0,
+      "succeed": 6
+    }
+  },
+  "tasks_at_capture": {
+    "hasNext": false,
+    "items": [
+      {
+        "metadata": {
+          "id": "6",
+          "name": "6"
+        },
+        "spec": {
+          "session_id": "flmbox-TWSMPD"
+        },
+        "status": {
+          "completion_time": 1797646516027,
+          "creation_time": 1797646514216,
+          "events": [],
+          "state": 2
+        }
+      },
+      {
+        "metadata": {
+          "id": "5",
+          "name": "5"
+        },
+        "spec": {
+          "session_id": "flmbox-TWSMPD"
+        },
+        "status": {
+          "completion_time": 1797646513456,
+          "creation_time": 1797646509151,
+          "events": [],
+          "state": 2
+        }
+      },
+      {
+        "metadata": {
+          "id": "4",
+          "name": "4"
+        },
+        "spec": {
+          "session_id": "flmbox-TWSMPD"
+        },
+        "status": {
+          "completion_time": 1797646513788,
+          "creation_time": 1797646509151,
+          "events": [],
+          "state": 2
+        }
+      },
+      {
+        "metadata": {
+          "id": "3",
+          "name": "3"
+        },
+        "spec": {
+          "session_id": "flmbox-TWSMPD"
+        },
+        "status": {
+          "completion_time": 1797646513795,
+          "creation_time": 1797646509150,
+          "events": [],
+          "state": 2
+        }
+      },
+      {
+        "metadata": {
+          "id": "2",
+          "name": "2"
+        },
+        "spec": {
+          "session_id": "flmbox-TWSMPD"
+        },
+        "status": {
+          "completion_time": 1797646511646,
+          "creation_time": 1797646508999,
+          "events": [],
+          "state": 2
+        }
+      },
+      {
+        "metadata": {
+          "id": "1",
+          "name": "1"
+        },
+        "spec": {
+          "session_id": "flmbox-TWSMPD"
+        },
+        "status": {
+          "completion_time": 1797646508603,
+          "creation_time": 1797646507219,
+          "events": [],
+          "state": 2
+        }
+      }
+    ],
+    "observedAt": "2026-12-19T02:15:25.188641493+00:00",
+    "page": 1,
+    "pageSize": 12,
+    "total": 6
+  },
+  "session_after_close": {
+    "metadata": {
+      "id": "flmbox-TWSMPD",
+      "name": "flmbox-TWSMPD"
+    },
+    "spec": {
+      "application": "flmbox",
+      "batch_size": 1,
+      "max_instances": null,
+      "min_instances": 0,
+      "priority": 0,
+      "resreq": {
+        "cpu": 1,
+        "gpu": 0,
+        "memory": 2147483648
+      }
+    },
+    "status": {
+      "cancelled": 0,
+      "completion_time": 1797646528000,
+      "creation_time": 1797646506000,
+      "events": [],
+      "failed": 0,
+      "pending": 0,
+      "running": 0,
+      "state": 1,
+      "succeed": 6
+    }
+  }
+}

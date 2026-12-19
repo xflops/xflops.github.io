@@ -1,0 +1,21 @@
+{
+  "title": "Big Buck Bunny — 10-second 1080p sample",
+  "url": "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_20MB.mp4",
+  "sample_page": "https://test-videos.co.uk/bigbuckbunny/mp4-h264",
+  "attribution": "Big Buck Bunny © 2008 Blender Foundation / www.bigbuckbunny.org",
+  "license": "CC BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0/",
+  "attribution_source": "https://peach.blender.org/about/",
+  "input_sha256": "f125040b63ef334ab5ac3702c395974b3f401a34b5021c97c5a74b4077ca75d5",
+  "input_bytes": 20967026,
+  "input_width": 1920,
+  "input_height": 1080,
+  "input_frames": 600,
+  "input_fps": 60,
+  "input_duration_seconds": 10,
+  "input_has_audio": false,
+  "adaptation": "Split into four ranges; resize to width 640; encode H.264 with libx264, fast preset, CRF 28, yuv420p; merge in timeline order.",
+  "runtime_image": "docker.io/jrottenberg/ffmpeg:7.1-alpine320",
+  "runtime_image_digest": "sha256:8ec1ee1f6a0fcd37c97725827b6b7832795c9596e3439b8da56d7700d61ae778",
+  "image_preparation": "Cached and verified on both Linux workers before the measured processing run; flmbox and containerd use their own mirror configurations."
+}
