@@ -2,7 +2,7 @@
 # Install the Flame client: the tools flmctl, flmping, flmexec and flmbench, and the Python SDK flamepy.
 #
 #   curl -fsSL https://xflops.io/flame/sdk.sh | sh
-#   curl -fsSL https://xflops.io/flame/sdk.sh | sh -s -- --prefix /opt/flame-client --version v0.7.0
+#   curl -fsSL https://xflops.io/flame/sdk.sh | sh -s -- --prefix /opt/flame-client --version v0.8.0
 #
 # See docs/designs/RFE683-script-install/FS.md. POSIX sh; no root needed for the default prefix.
 set -eu
@@ -14,9 +14,7 @@ FLAME_LIB_DIR="$(cd "$(dirname "$0")" 2>/dev/null && pwd)/lib" || FLAME_LIB_DIR=
 
 FLAME_REPO="${FLAME_REPO:-xflops/flame}"
 FLAME_PACKAGE_FORMAT=1
-# The release a script installs by default. A hosted script is published with its own release's tag
-# (scripts/inline.sh --version TAG replaces the line below); a script run from a checkout has none, and
-# then the default is the latest release.
+# Packaged scripts carry their release tag. Shared installers resolve the latest stable release.
 FLAME_DEFAULT_VERSION=""
 
 log() { printf '%s\n' "$*"; }
@@ -43,6 +41,20 @@ detect_platform() {
     fi
 }
 
+# Compare the release line so v0.8.0-rc1 and all v0.8 patch releases qualify.
+check_version() {
+    case "$1" in
+        latest) return 0 ;;
+        v0.[0-7].* | *[!0-9v.rc-]*) ;;
+        *)
+            if printf '%s\n' "$1" | grep -Eq '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc[1-9][0-9]*)?$'; then
+                return 0
+            fi
+            ;;
+    esac
+    die "unsupported Flame version '$1'. Set FLAME_VERSION to a v0.8 or newer release (e.g. v0.8.1 or v0.8.0-rc1) or latest"
+}
+
 # resolve_tag TAG: TAG when given, else $FLAME_VERSION, else the release this script was published
 # with, else the latest release (the redirect of /releases/latest names the tag). Prints the tag.
 resolve_tag() {
@@ -57,6 +69,7 @@ resolve_tag() {
             "" | latest) die "could not find the latest release at $url" ;;
         esac
     fi
+    check_version "$tag"
     printf '%s' "$tag"
 }
 
@@ -132,11 +145,12 @@ own_package() {
     printf '%s' "$dir"
 }
 
-# check_package_format DIR: this script supports the package's layout.
-check_package_format() {
+# check_package DIR: verify the package layout and release line.
+check_package() {
     format="$(cat "$1/PACKAGE_FORMAT")"
     [ "$format" = "$FLAME_PACKAGE_FORMAT" ] \
         || die "the package has format $format, this script supports format $FLAME_PACKAGE_FORMAT; use a newer one"
+    check_version "$(cat "$1/VERSION")"
 }
 
 # confirm QUESTION: ask on the terminal and return 0 for yes, 1 for no, 2 when there is no terminal. The
@@ -344,8 +358,7 @@ usage() {
 usage: sdk.sh [--prefix DIR] [--version TAG] [--python-version V]... [--force]
 
   --prefix DIR         where bin/, lib/, wheels/, examples/ and sbin/flmenv.sh go (default $HOME/.flame)
-  --version TAG        the release to install (default: the package this script is in, else the
-                       release this script was published with, else the latest; or FLAME_VERSION)
+  --version TAG        v0.8 or newer, including release candidates, or latest (overrides FLAME_VERSION)
   --python-version V   Python version to install flamepy for (repeatable; default 3.11 3.12 3.13 3.14);
                        flmenv.sh selects the one that matches the python3 you run
   --force              replace a client that is already there without asking (without it, sdk.sh asks,
@@ -411,7 +424,7 @@ main() {
     local_package=""
     if own="$(own_package)" && [ -z "$version" ] && [ -z "${FLAME_VERSION:-}" ]; then
         local_package="$own"
-        check_package_format "$local_package"
+        check_package "$local_package"
         tag="$(cat "$local_package/VERSION")"
     else
         detect_platform
@@ -454,7 +467,7 @@ main() {
         tar -xzf "$work/$name.tar.gz" -C "$work" || die "cannot unpack $name.tar.gz"
         src="$work/$name"
         [ -f "$src/PACKAGE_FORMAT" ] || die "$name.tar.gz has no $name package directory"
-        check_package_format "$src"
+        check_package "$src"
     fi
     for tool in flmctl flmping flmexec flmbench uv; do
         [ -f "$src/bin/$tool" ] || die "the client has no bin/$tool"
