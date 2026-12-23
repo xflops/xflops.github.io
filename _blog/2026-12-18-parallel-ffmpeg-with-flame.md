@@ -90,7 +90,9 @@ After every segment succeeds, the merge task writes a concat manifest in segment
 
 The cluster needs the registered `flmbox` application, `runsc` on eligible workers, and a configured CSI backend supporting shared read/write mounts. This example uses NFS. Both executor managers and object caches need the corresponding CSI Node service; the Session Manager needs the controller and provisioning parameters. See the [example prerequisites](https://github.com/xflops/flame/tree/main/examples/ffmpeg#1-prepare-the-cluster-and-client) for the configuration.
 
-Volume file transfers require a direct `grpc://`, `grpcs://`, or `grpc+tls://` cache endpoint serving the Volume API. A `grpcs-proxy://` object-reference endpoint cannot be used for these transfers. Configure the client with the appropriate cluster and cache endpoints and TLS credentials.
+For a direct connection, configure a `grpc://`, `grpcs://` or `grpc+tls://` cache endpoint serving the Volume API. The recorded run below used a worker's local Volume API for the initial upload.
+
+> **Flame 0.8.0 update.** The direct connection requirement in the example README is outdated for Python `Volume.put_file` and `Volume.get_file`. With the configuration downloaded from the Flame UI, these methods also work through `grpc-proxy://` and `grpcs-proxy://` gateways. For secure connections, both synchronous and asynchronous clients use the configured cache TLS credentials. See the [0.8.0 release notes](https://github.com/xflops/flame/blob/v0.8.0/docs/releases/v0.8.0.md#L25-L28).
 
 Create a fresh volume using a recent `flmctl` with volume support:
 
